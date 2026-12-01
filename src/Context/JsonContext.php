@@ -166,7 +166,7 @@ class JsonContext extends BaseContext
 
         $actual = $this->inspector->evaluate($json, $node);
 
-        if ($actual !== $expected) {
+        if ($actual !== (string) $expected) {
             throw new \Exception(\sprintf("The node '%s' value is '%s', string '%s' expected", $node, json_encode($actual), $expected));
         }
     }
