@@ -31,6 +31,7 @@ class JsonContext extends \atoum
                 'a true node' => true,
                 'a false node' => false,
                 'a number node' => 3,
+                'a numeric string node' => '42',
                 'an array node' => [
                     'one',
                     'two',
@@ -153,11 +154,23 @@ class JsonContext extends \atoum
             ->then
 
             ->if($this->testedInstance->theJsonNodeShouldBeEqualToTheString('a string node', 'some string'))
+            ->if($this->testedInstance->theJsonNodeShouldBeEqualToTheString('a numeric string node', '42'))
+            ->if($this->testedInstance->theJsonNodeShouldBeEqualToTheString('a numeric string node', 42))
 
             ->exception(function (): void {
                 $this->testedInstance->theJsonNodeShouldBeEqualToTheString('a string node', 'expected');
             })
-                ->hasMessage("The node 'a string node' value is '\"some string\"', string 'expected' expected");
+                ->hasMessage("The node 'a string node' value is '\"some string\"', string 'expected' expected")
+
+            ->exception(function (): void {
+                $this->testedInstance->theJsonNodeShouldBeEqualToTheString('a number node', 3);
+            })
+                ->hasMessage("The node 'a number node' value is '3', string '3' expected")
+
+            ->exception(function (): void {
+                $this->testedInstance->theJsonNodeShouldBeEqualToTheString('a numeric string node', 43);
+            })
+                ->hasMessage("The node 'a numeric string node' value is '\"42\"', string '43' expected");
     }
 
     public function testTheJsonNodeShouldBeEqualToTheNumber(): void
