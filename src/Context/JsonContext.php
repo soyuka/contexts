@@ -344,6 +344,23 @@ class JsonContext extends BaseContext
         );
     }
 
+    /**
+     * Checks, that the response JSON contains at least the given JSON, additional properties are ignored.
+     */
+    #[Then('the JSON should match:')]
+    public function theJsonShouldMatch(PyStringNode $content): void
+    {
+        $actual = $this->getJson();
+
+        try {
+            $expected = new Json($content);
+        } catch (\Exception $e) {
+            throw new \Exception('The expected JSON is not a valid');
+        }
+
+        $this->assertJsonContains($expected->getContent(), $actual->getContent(), 'root');
+    }
+
     #[Then('print last JSON response')]
     public function printLastJsonResponse(): void
     {
@@ -384,6 +401,28 @@ class JsonContext extends BaseContext
     protected function getJson()
     {
         return new Json($this->httpCallResultPool->getResult()->getValue());
+    }
+
+    private function assertJsonContains($expected, $actual, string $path): void
+    {
+        $isObject = \is_object($expected) && \is_object($actual);
+
+        if (!$isObject && !(\is_array($expected) && \is_array($actual))) {
+            $this->assertSame(
+                $expected,
+                $actual,
+                \sprintf("The node '%s' value is '%s', '%s' expected", $path, json_encode($actual), json_encode($expected))
+            );
+
+            return;
+        }
+
+        $actual = (array) $actual;
+        foreach ((array) $expected as $key => $value) {
+            $childPath = $isObject ? "$path.$key" : "{$path}[$key]";
+            $this->assert(\array_key_exists($key, $actual), "The node '$childPath' does not exist.");
+            $this->assertJsonContains($value, $actual[$key], $childPath);
+        }
     }
 
     private function checkSchemaFile($filename): void

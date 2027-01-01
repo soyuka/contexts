@@ -157,6 +157,24 @@ Feature: Testing JSONContext
             """
         And print last JSON response
 
+    Scenario: Json partial contents validation
+        Given I am on "/json/imajson.json"
+        Then the JSON should match:
+            """
+            {
+                "numbers": [
+                    "öne",
+                    "two",
+                    "three",
+                    {
+                        "so": [
+                            "very"
+                        ]
+                    }
+                ]
+            }
+            """
+
     Scenario: Check json root node
         Given I am on "/json/rootarray.json"
         Then the response should be in JSON

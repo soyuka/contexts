@@ -283,6 +283,10 @@
                 <source><![CDATA[the JSON should be equal to:]]></source>
                 <target></target>
             </trans-unit>
+            <trans-unit id="the-json-should-match">
+                <source><![CDATA[the JSON should match:]]></source>
+                <target></target>
+            </trans-unit>
             <trans-unit id="print-last-json-response">
                 <source><![CDATA[print last JSON response]]></source>
                 <target></target>

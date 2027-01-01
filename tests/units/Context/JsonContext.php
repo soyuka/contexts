@@ -2,6 +2,7 @@
 
 namespace Behatch\Tests\Units\Context;
 
+use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Mink\Driver\BrowserKitDriver;
 use Behat\Mink\Exception\ExpectationException;
@@ -306,5 +307,30 @@ class JsonContext extends \atoum
             })
                 ->isInstanceOf(ExpectationException::class)
                 ->hasMessage("The node 'an array node' contains 3 element(s), 5 expected.");
+    }
+
+    public function testTheJsonShouldMatch(): void
+    {
+        $this
+            ->given($this->newTestedInstance($this->httpCallResultPool))
+                ->and($this->testedInstance->setMink($this->mink))
+            ->then
+
+            ->if($this->testedInstance->theJsonShouldMatch(new PyStringNode(['{"a string node": "some string", "an array node": ["one"]}'], 1)))
+
+            ->exception(function (): void {
+                $this->testedInstance->theJsonShouldMatch(new PyStringNode(['{"a number node": "3"}'], 1));
+            })
+                ->hasMessage("The node 'root.a number node' value is '3', '\"3\"' expected")
+
+            ->exception(function (): void {
+                $this->testedInstance->theJsonShouldMatch(new PyStringNode(['{"an array node": ["one", "two", "three", "four"]}'], 1));
+            })
+                ->hasMessage("The node 'root.an array node[3]' does not exist.")
+
+            ->exception(function (): void {
+                $this->testedInstance->theJsonShouldMatch(new PyStringNode(['{"an array node": {}}'], 1));
+            })
+                ->isInstanceOf(ExpectationException::class);
     }
 }
